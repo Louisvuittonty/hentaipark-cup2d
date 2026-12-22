@@ -5,13 +5,13 @@
     {
       "key": "cup2d",
       "name": "Cup2D",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "minAppVersion": "0.17.6",
       "type": "comic",
       "category": "gallery",
       "description": "亚洲写真与 Cosplay 图集，支持最新、精选、地区与工作室筛选、搜索和整套阅读",
       "file": "cup2d.js",
-      "sha256": "d6d6baf2f377c39dc853752418e18c3687eb84a1973a9914663d56eb4b988d7b",
+      "sha256": "e4656613a27d899a772f66b601d5ca406cdf8866f05eb57cf30137f0cc628ee0",
       "apiVersion": 2
     }
   ]

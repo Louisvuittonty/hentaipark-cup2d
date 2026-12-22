@@ -79,6 +79,18 @@ await step('invalid filter rejected', async () => {
   try { await call('feed', 'latest', {page: 1, options: {region: '999'}}); } catch (e) { return e.code; }
   throw new Error('accepted invalid region');
 });
+await step('invalid studio rejected', async () => {
+  try { await call('feed', 'latest', {page: 1, options: {studio: '999999'}}); } catch (e) { return e.code; }
+  throw new Error('accepted unknown studio');
+});
+await step('hidden tag filter rejected', async () => {
+  try { await call('search', {keyword: '', page: 1, filters: {tag: '2529'}}); } catch (e) { return e.code; }
+  throw new Error('accepted hidden tag');
+});
+await step('unknown filter rejected', async () => {
+  try { await call('search', {keyword: '', page: 1, filters: {unknown: '1'}}); } catch (e) { return e.code; }
+  throw new Error('accepted unknown filter');
+});
 
 let keyword = 'Tiny Asa';
 await step('search', async () => {

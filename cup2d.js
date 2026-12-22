@@ -210,9 +210,24 @@
     if (!Array.isArray(data)) throw Park.error('PARSE', '图集数据格式无效');
     return {data, response, ended: false};
   }
+  async function validatedFilters(source, filters = {}) {
+    if (!filters || typeof filters !== 'object' || Array.isArray(filters) ||
+        Object.keys(filters).some(key => !['region', 'studio', 'subject', 'category', 'tag'].includes(key)))
+      throw Park.error('CONFIG', '图片筛选参数无效');
+    ids([filters.category]);
+    const tag = ids([filters.tag])[0];
+    if (tag && HIDDEN_TAGS.includes(Number(tag))) throw Park.error('CONFIG', '图片筛选参数无效');
+    const value = filters.studio;
+    if (value !== undefined && value !== null && value !== '') {
+      if (!/^[1-9]\d{0,9}$/.test(String(value))) throw Park.error('CONFIG', '图片筛选参数无效');
+      const options = await studios(source);
+      if (!options.some(option => option.value === String(value))) throw Park.error('CONFIG', '图片筛选参数无效');
+    }
+    return {...filters};
+  }
   async function listing(source, feed, req, filters, extra = {}) {
-    const page = pageNumber(req.page);
-    const {data, response, ended} = await posts(source, {per_page: PAGE_SIZE, page, ...query(source, feed, filters || {}), ...extra});
+    const page = pageNumber(req.page), safeFilters = await validatedFilters(source, filters || {});
+    const {data, response, ended} = await posts(source, {per_page: PAGE_SIZE, page, ...query(source, feed, safeFilters), ...extra});
     const totalPages = headerNumber(response, 'x-wp-totalpages'), total = headerNumber(response, 'x-wp-total');
     return {items: data.filter(p => visible(source, p)).map(summary).filter(Boolean), page,
       ...(totalPages !== null ? {totalPages} : {}), ...(total !== null ? {total} : {}),
@@ -340,7 +355,7 @@
         '此图集需要在原站输入密码': 'يتطلب هذا المعرض كلمة مرور على الموقع الأصلي',
       },
     },
-    key: 'cup2d', name: 'Cup2D', version: '0.1.0', minAppVersion: '0.17.6', type: 'comic', category: 'gallery',
+    key: 'cup2d', name: 'Cup2D', version: '0.1.1', minAppVersion: '0.17.6', type: 'comic', category: 'gallery',
     color: '#D94F70', description: '亚洲写真与 Cosplay 图集，支持最新、精选、地区与工作室筛选、搜索和整套阅读',
     homepage: HOME, domains: [DOMAIN], language: 'en',
     network: {mode: 'auto', vpnHint: true}, imageHeaders: {Referer: HOME + '/'},
