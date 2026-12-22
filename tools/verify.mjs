@@ -12,7 +12,17 @@ if (!root || !fs.existsSync(path.join(root, 'tools/source-runner/host.mjs'))) {
   console.error('请把 HENTAIPARK_ROOT 设为 HentaiPark 源码目录');
   process.exit(2);
 }
-fs.copyFileSync(new URL('../cup2d.js', import.meta.url), path.join(root, 'assets/sources/cup2d.js'));
+const pluginPath = path.join(root, 'assets/sources/cup2d.js');
+const pluginCode = fs.readFileSync(new URL('../cup2d.js', import.meta.url), 'utf8');
+const pluginAlreadyExists = fs.existsSync(pluginPath);
+if (pluginAlreadyExists && fs.readFileSync(pluginPath, 'utf8') !== pluginCode) {
+  console.error('拒绝覆盖 HENTAIPARK_ROOT 中已有的不同 cup2d.js；请改用干净源码目录。');
+  process.exit(2);
+}
+if (!pluginAlreadyExists) fs.writeFileSync(pluginPath, pluginCode, 'utf8');
+process.on('exit', () => {
+  if (!pluginAlreadyExists && fs.existsSync(pluginPath)) fs.unlinkSync(pluginPath);
+});
 const {loadSource, logs} = await import(pathToFileURL(path.join(root, 'tools/source-runner/host.mjs')).href);
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'cup2d-verify-'));
 const results = [];
